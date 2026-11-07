@@ -19,8 +19,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@yield('title', 'Dasbor Panitia SPMB 2027 - SMK TI Bali Global Badung')</title>
-    <link rel="icon" type="image/png" href="{{ asset('assets/img/alogo.png') }}" />
-    <link rel="shortcut icon" href="{{ asset('assets/img/alogo.png') }}" type="image/x-icon" />
+    <link rel="icon" type="image/png" href="{{ school_logo_url() }}" />
+    <link rel="shortcut icon" href="{{ school_logo_url() }}" type="image/x-icon" />
 
     <script>
       window.tailwind = window.tailwind || {};

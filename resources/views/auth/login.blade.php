@@ -17,7 +17,8 @@
 
       <!-- Top Icon -->
       <img
-        src="{{ asset('assets/img/alogo.png') }}"
+        src="{{ school_logo_url() }}"
+        data-school-logo="true"
         alt="Login Calon Siswa"
         class="mx-auto h-[96px] w-[96px] object-contain"
       />

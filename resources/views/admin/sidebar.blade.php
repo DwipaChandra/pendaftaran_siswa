@@ -17,7 +17,8 @@
       >
         <div class="w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105">
           <img
-            src="{{ asset('assets/img/alogo.png') }}"
+            src="{{ school_logo_url() }}"
+            data-school-logo="true"
             alt="Logo SMK TI Bali Global Badung"
             class="w-full h-full object-contain"
           />
@@ -196,7 +197,7 @@
       id="admin-settings-trigger-btn"
       onclick="openAdminThemeModal()"
       class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-slate-300 hover:text-white hover:bg-white/10 transition-all duration-200 group cursor-pointer border border-transparent hover:border-slate-700/50"
-      title="Buka Pengaturan Tampilan & Tema Admin"
+      title="Buka Pengaturan Logo & Tema Admin"
       aria-haspopup="dialog"
     >
       <div class="flex items-center gap-2.5 min-w-0">
@@ -208,7 +209,7 @@
         </div>
         <div class="flex flex-col text-left leading-tight truncate">
           <span class="text-xs font-semibold text-slate-200 group-hover:text-white">Pengaturan</span>
-          <span class="text-[10px] text-slate-400 truncate" id="admin-settings-btn-status">Tema & Tampilan</span>
+          <span class="text-[10px] text-slate-400 truncate" id="admin-settings-btn-status">Tema & Logo</span>
         </div>
       </div>
 

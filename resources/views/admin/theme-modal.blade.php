@@ -438,9 +438,10 @@
           </svg>
         </div>
         <div>
-          <h2 id="admin-theme-modal-title" class="text-base sm:text-lg font-bold text-slate-900 tracking-tight">
-            Pereferensi Tema
+          <h2 id="admin-theme-modal-title" class="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100 tracking-tight">
+            Pengaturan Dasbor & Tema
           </h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Atur logo sekolah, mode tampilan, dan tema warna dasbor</p>
         </div>
       </div>
 
@@ -460,8 +461,163 @@
 
     <!-- Modal Body (Scrollable if screen small) -->
     <div class="mt-4 space-y-5 max-h-[72vh] overflow-y-auto pr-1">
+
+      <!-- 1. PENGATURAN LOGO SEKOLAH (BRANDING SISTEM) -->
+      <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <div class="w-7 h-7 rounded-lg bg-blue-500/10 text-blue-500 dark:text-blue-400 flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
+                <circle cx="9" cy="9" r="2" />
+                <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
+              </svg>
+            </div>
+            <div>
+              <h3 class="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200">
+                Logo Sekolah & Lembaga
+              </h3>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">
+                Diterapkan otomatis di Landing Page, Formulir, Kartu, & Dasbor
+              </p>
+            </div>
+          </div>
+
+          <span
+            id="admin-logo-status-badge"
+            class="px-2 py-0.5 rounded-md text-[10px] font-bold border transition-colors duration-200 {{ is_custom_school_logo() ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30' : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-slate-600' }}"
+          >
+            {{ is_custom_school_logo() ? 'Logo Kustom' : 'Default Sistem' }}
+          </span>
+        </div>
+
+        <!-- Logo Preview & Actions Container -->
+        <div class="flex flex-col sm:flex-row items-center sm:items-start gap-4 p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800">
+          
+          <!-- Logo Display Box with checkered pattern for transparent PNG/SVG -->
+          <div class="relative shrink-0 flex flex-col items-center gap-1.5">
+            <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-xl border border-slate-200 dark:border-slate-700/80 bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] dark:bg-[radial-gradient(#475569_1px,transparent_1px)] [background-size:8px_8px] p-2 flex items-center justify-center overflow-hidden shadow-inner relative group">
+              <img
+                id="admin-logo-preview-img"
+                src="{{ school_logo_url() }}"
+                alt="Logo Sekolah Saat Ini"
+                class="w-full h-full object-contain transition-transform duration-200 group-hover:scale-105"
+              />
+              <div
+                id="admin-logo-spinner"
+                class="absolute inset-0 bg-slate-900/70 flex items-center justify-center opacity-0 pointer-events-none transition-opacity duration-200"
+              >
+                <svg class="w-6 h-6 text-white animate-spin" viewBox="0 0 24 24" fill="none">
+                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                </svg>
+              </div>
+            </div>
+            <span class="text-[10px] text-slate-400 font-medium">Pratinjau Logo</span>
+          </div>
+
+          <!-- Upload Controls -->
+          <div class="flex-1 min-w-0 flex flex-col justify-between self-stretch">
+            <div>
+              <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                Ganti logo sekolah resmi yang berlaku di seluruh portal SPMB.
+              </p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                Format: <span class="font-semibold text-slate-700 dark:text-slate-300">PNG, JPG, WEBP, SVG</span> &bull; Maks. 2 MB
+              </p>
+            </div>
+
+            <!-- Error message container -->
+            <div id="admin-logo-error-msg" class="hidden mt-2 p-2 rounded-lg bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/50 text-[11px] text-rose-600 dark:text-rose-400"></div>
+
+            <!-- Action Buttons -->
+            <div class="mt-3 flex flex-wrap items-center gap-2">
+              <input
+                type="file"
+                id="admin-logo-file-input"
+                accept=".png,.jpg,.jpeg,.webp,.svg,image/png,image/jpeg,image/webp,image/svg+xml"
+                class="hidden"
+                onchange="handleLogoFileSelect(event)"
+              />
+
+              <!-- Choose file button -->
+              <button
+                type="button"
+                id="admin-logo-choose-btn"
+                onclick="document.getElementById('admin-logo-file-input').click()"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition-all duration-150 cursor-pointer active:scale-95"
+              >
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="17 8 12 3 7 8" />
+                  <line x1="12" y1="3" x2="12" y2="15" />
+                </svg>
+                <span>Pilih Logo Baru</span>
+              </button>
+
+              <!-- Reset to Default Button -->
+              <button
+                type="button"
+                id="admin-logo-reset-btn"
+                onclick="confirmResetSchoolLogo()"
+                @class([
+                  'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-all duration-150 cursor-pointer active:scale-95',
+                  'text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/30 border-amber-300 dark:border-amber-800/60 hover:bg-amber-100' => is_custom_school_logo(),
+                  'hidden text-slate-500 bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700' => ! is_custom_school_logo(),
+                ])
+                title="Kembalikan ke logo default bawaan sekolah"
+              >
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                  <path d="M3 3v5h5" />
+                </svg>
+                <span>Reset ke Default</span>
+              </button>
+            </div>
+
+            <!-- Staged File Confirm Bar (Appears when a new file is picked) -->
+            <div id="admin-logo-staged-box" class="hidden mt-3 p-2.5 rounded-xl bg-blue-50/80 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-900/60 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <div class="w-6 h-6 rounded-md bg-blue-600 text-white flex items-center justify-center shrink-0">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                </div>
+                <div class="min-w-0">
+                  <p id="admin-logo-staged-name" class="text-xs font-bold text-slate-800 dark:text-slate-200 truncate">logo.png</p>
+                  <p id="admin-logo-staged-size" class="text-[10px] text-slate-500">120 KB</p>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  id="admin-logo-cancel-btn"
+                  onclick="cancelLogoStaging()"
+                  class="px-2.5 py-1 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800 transition cursor-pointer"
+                >
+                  Batal
+                </button>
+                <button
+                  type="button"
+                  id="admin-logo-save-btn"
+                  onclick="uploadStagedSchoolLogo()"
+                  class="inline-flex items-center gap-1 px-3 py-1 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition cursor-pointer"
+                >
+                  <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                  <span>Simpan Logo</span>
+                </button>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+      </div>
       
-      <!-- 1. MODE WARNA & KERAPATAN TAMPILAN (SEJAJAR DALAM 1 GRID) -->
+      <!-- 2. MODE WARNA & KERAPATAN TAMPILAN (SEJAJAR DALAM 1 GRID) -->
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         
         <!-- Mode Warna Card -->
@@ -888,6 +1044,244 @@
     window.resetAdminThemeToDefault = function () {
       saveSettings(DEFAULT_SETTINGS);
       window.applyAdminTheme();
+    };
+
+    // --- School Logo Management Engine ---
+    window.currentSchoolLogoUrl = '{{ school_logo_url() }}';
+    window.isCustomSchoolLogo = {{ is_custom_school_logo() ? 'true' : 'false' }};
+    let stagedLogoFile = null;
+
+    function formatFileSize(bytes) {
+      if (!bytes || bytes === 0) return '0 B';
+      const k = 1024;
+      const sizes = ['B', 'KB', 'MB'];
+      const i = Math.floor(Math.log(bytes) / Math.log(k));
+      return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+    }
+
+    function showLogoError(msg) {
+      const el = document.getElementById('admin-logo-error-msg');
+      if (el) {
+        el.textContent = msg;
+        el.classList.remove('hidden');
+      }
+    }
+
+    function hideLogoError() {
+      const el = document.getElementById('admin-logo-error-msg');
+      if (el) {
+        el.textContent = '';
+        el.classList.add('hidden');
+      }
+    }
+
+    window.handleLogoFileSelect = function (e) {
+      hideLogoError();
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+
+      const MAX_SIZE = 2 * 1024 * 1024;
+      if (file.size > MAX_SIZE) {
+        showLogoError('Ukuran file logo terlalu besar (' + formatFileSize(file.size) + '). Maksimal 2 MB.');
+        e.target.value = '';
+        return;
+      }
+
+      const allowedExt = ['png', 'jpg', 'jpeg', 'webp', 'svg'];
+      const fileExt = (file.name.split('.').pop() || '').toLowerCase();
+      if (!allowedExt.includes(fileExt)) {
+        showLogoError('Format file ".' + fileExt + '" tidak didukung. Harap gunakan PNG, JPG, JPEG, WEBP, atau SVG.');
+        e.target.value = '';
+        return;
+      }
+
+      stagedLogoFile = file;
+
+      const stagedBox = document.getElementById('admin-logo-staged-box');
+      const stagedName = document.getElementById('admin-logo-staged-name');
+      const stagedSize = document.getElementById('admin-logo-staged-size');
+      if (stagedBox) stagedBox.classList.remove('hidden');
+      if (stagedName) stagedName.textContent = file.name;
+      if (stagedSize) stagedSize.textContent = formatFileSize(file.size);
+
+      const reader = new FileReader();
+      reader.onload = function (evt) {
+        const previewImg = document.getElementById('admin-logo-preview-img');
+        if (previewImg) previewImg.src = evt.target.result;
+      };
+      reader.readAsDataURL(file);
+    };
+
+    window.cancelLogoStaging = function () {
+      stagedLogoFile = null;
+      const fileInput = document.getElementById('admin-logo-file-input');
+      if (fileInput) fileInput.value = '';
+
+      const stagedBox = document.getElementById('admin-logo-staged-box');
+      if (stagedBox) stagedBox.classList.add('hidden');
+
+      hideLogoError();
+
+      const previewImg = document.getElementById('admin-logo-preview-img');
+      if (previewImg) previewImg.src = window.currentSchoolLogoUrl;
+    };
+
+    function updateAllDOMSchoolLogos(newUrl) {
+      window.currentSchoolLogoUrl = newUrl;
+
+      document.querySelectorAll('img[data-school-logo]').forEach(function (img) {
+        img.src = newUrl;
+      });
+
+      const previewImg = document.getElementById('admin-logo-preview-img');
+      if (previewImg) previewImg.src = newUrl;
+
+      document.querySelectorAll('link[rel="icon"], link[rel="shortcut icon"]').forEach(function (link) {
+        link.href = newUrl;
+      });
+    }
+
+    function setLogoBadgeState(isCustom) {
+      window.isCustomSchoolLogo = isCustom;
+      const badge = document.getElementById('admin-logo-status-badge');
+      const resetBtn = document.getElementById('admin-logo-reset-btn');
+
+      if (badge) {
+        badge.textContent = isCustom ? 'Logo Kustom' : 'Default Sistem';
+        if (isCustom) {
+          badge.className = 'px-2 py-0.5 rounded-md text-[10px] font-bold border transition-colors duration-200 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30';
+        } else {
+          badge.className = 'px-2 py-0.5 rounded-md text-[10px] font-bold border transition-colors duration-200 bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-slate-600';
+        }
+      }
+
+      if (resetBtn) {
+        if (isCustom) {
+          resetBtn.classList.remove('hidden');
+          resetBtn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-all duration-150 cursor-pointer active:scale-95 text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/30 border-amber-300 dark:border-amber-800/60 hover:bg-amber-100';
+        } else {
+          resetBtn.classList.add('hidden');
+        }
+      }
+    }
+
+    window.uploadStagedSchoolLogo = async function () {
+      if (!stagedLogoFile) {
+        showLogoError('Pilih berkas logo terlebih dahulu.');
+        return;
+      }
+
+      const spinner = document.getElementById('admin-logo-spinner');
+      const saveBtn = document.getElementById('admin-logo-save-btn');
+      const cancelBtn = document.getElementById('admin-logo-cancel-btn');
+      const chooseBtn = document.getElementById('admin-logo-choose-btn');
+
+      if (spinner) spinner.classList.remove('opacity-0', 'pointer-events-none');
+      if (saveBtn) { saveBtn.disabled = true; saveBtn.classList.add('opacity-75'); }
+      if (cancelBtn) cancelBtn.disabled = true;
+      if (chooseBtn) chooseBtn.disabled = true;
+      hideLogoError();
+
+      const formData = new FormData();
+      formData.append('logo', stagedLogoFile);
+
+      try {
+        const response = await fetch("{{ route('admin.pengaturan.logo.update') }}", {
+          method: 'POST',
+          headers: {
+            'X-CSRF-TOKEN': '{{ csrf_token() }}',
+            'Accept': 'application/json'
+          },
+          body: formData
+        });
+
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok || !data.success) {
+          let errMessage = data.message || 'Gagal mengunggah logo sekolah.';
+          if (data.errors && data.errors.logo && data.errors.logo.length > 0) {
+            errMessage = data.errors.logo[0];
+          }
+          showLogoError(errMessage);
+          if (typeof window.showToast === 'function') {
+            window.showToast(errMessage, 'error');
+          }
+          return;
+        }
+
+        updateAllDOMSchoolLogos(data.url);
+        setLogoBadgeState(true);
+        window.cancelLogoStaging();
+
+        if (typeof window.showToast === 'function') {
+          window.showToast(data.message || 'Logo sekolah berhasil diperbarui di seluruh sistem!', 'success');
+        }
+      } catch (err) {
+        console.error('Logo upload error:', err);
+        const netErr = 'Terjadi kesalahan jaringan saat mengunggah logo.';
+        showLogoError(netErr);
+        if (typeof window.showToast === 'function') {
+          window.showToast(netErr, 'error');
+        }
+      } finally {
+        if (spinner) spinner.classList.add('opacity-0', 'pointer-events-none');
+        if (saveBtn) { saveBtn.disabled = false; saveBtn.classList.remove('opacity-75'); }
+        if (cancelBtn) cancelBtn.disabled = false;
+        if (chooseBtn) chooseBtn.disabled = false;
+      }
+    };
+
+    window.confirmResetSchoolLogo = async function () {
+      if (!confirm('Apakah Anda yakin ingin mengembalikan logo sekolah ke logo default sistem?')) {
+        return;
+      }
+
+      const resetBtn = document.getElementById('admin-logo-reset-btn');
+      const spinner = document.getElementById('admin-logo-spinner');
+
+      if (spinner) spinner.classList.remove('opacity-0', 'pointer-events-none');
+      if (resetBtn) { resetBtn.disabled = true; resetBtn.classList.add('opacity-75'); }
+      hideLogoError();
+
+      try {
+        const response = await fetch("{{ route('admin.pengaturan.logo.reset') }}", {
+          method: 'POST',
+          headers: {
+            'X-CSRF-TOKEN': '{{ csrf_token() }}',
+            'Accept': 'application/json',
+            'Content-Type': 'application/json'
+          }
+        });
+
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok || !data.success) {
+          const errMessage = data.message || 'Gagal mereset logo sekolah.';
+          showLogoError(errMessage);
+          if (typeof window.showToast === 'function') {
+            window.showToast(errMessage, 'error');
+          }
+          return;
+        }
+
+        updateAllDOMSchoolLogos(data.url);
+        setLogoBadgeState(false);
+        window.cancelLogoStaging();
+
+        if (typeof window.showToast === 'function') {
+          window.showToast(data.message || 'Logo sekolah dikembalikan ke logo default.', 'success');
+        }
+      } catch (err) {
+        console.error('Logo reset error:', err);
+        const netErr = 'Terjadi kesalahan saat mereset logo sekolah.';
+        showLogoError(netErr);
+        if (typeof window.showToast === 'function') {
+          window.showToast(netErr, 'error');
+        }
+      } finally {
+        if (spinner) spinner.classList.add('opacity-0', 'pointer-events-none');
+        if (resetBtn) { resetBtn.disabled = false; resetBtn.classList.remove('opacity-75'); }
+      }
     };
 
     // Keyboard Shortcuts

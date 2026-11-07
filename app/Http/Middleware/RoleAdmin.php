@@ -15,10 +15,18 @@ class RoleAdmin
     public function handle(Request $request, Closure $next): Response
     {
         if (! Auth::check()) {
+            if ($request->expectsJson()) {
+                return response()->json(['message' => 'Silakan login terlebih dahulu sebagai admin/panitia.'], 401);
+            }
+
             return redirect()->route('login')->withErrors(['email' => 'Silakan login terlebih dahulu sebagai admin/panitia.']);
         }
 
         if (! Auth::user()->isAdmin()) {
+            if ($request->expectsJson()) {
+                return response()->json(['message' => 'Akses ditolak. Halaman ini khusus panitia/admin.'], 403);
+            }
+
             return redirect()->route('home')->withErrors(['error' => 'Akses ditolak. Halaman ini khusus panitia/admin.']);
         }
 

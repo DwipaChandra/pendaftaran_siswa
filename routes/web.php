@@ -90,6 +90,8 @@ Route::middleware(['role.admin'])->prefix('admin')->name('admin.')->group(functi
     Route::get('/kartu/{no_registrasi}', [AdminController::class, 'card'])->name('kartu');
     Route::post('/gelombang', [AdminController::class, 'setWave'])->name('setWave');
     Route::post('/jurusan/{jurusan}/kuota', [AdminController::class, 'updateJurusanQuota'])->name('jurusan.kuota.update');
+    Route::post('/pengaturan/logo', [AdminController::class, 'updateSchoolLogo'])->name('pengaturan.logo.update');
+    Route::post('/pengaturan/logo/reset', [AdminController::class, 'resetSchoolLogo'])->name('pengaturan.logo.reset');
 });
 
 // File / Storage serving fallback (ensures berkas and photos can always be accessed reliably)

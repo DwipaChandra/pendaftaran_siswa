@@ -177,7 +177,8 @@ data-active-wave="{{ $activeWave ?? 'Gelombang Khusus' }}"
             class="w-10 h-10 xl:w-11 xl:h-11 flex items-center justify-center shrink-0 transition-transform group-hover:scale-105"
           >
             <img
-              src="{{ asset('assets/img/alogo.png') }}"
+              src="{{ school_logo_url() }}"
+              data-school-logo="true"
               alt="Logo SMK TI Bali Global"
               class="w-full h-full object-contain filter drop-shadow-[0_2px_8px_rgba(0,0,0,0.55)]"
             />
@@ -1076,7 +1077,8 @@ data-active-wave="{{ $activeWave ?? 'Gelombang Khusus' }}"
               class="inline-flex items-center gap-3 group"
             >
               <img
-                src="assets/img/alogo.png"
+                src="{{ school_logo_url() }}"
+                data-school-logo="true"
                 alt="Logo SMK TI Bali Global Badung"
                 class="h-12 w-12 object-contain shrink-0 transition-transform group-hover:scale-105"
               />

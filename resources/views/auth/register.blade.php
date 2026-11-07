@@ -17,7 +17,8 @@
 
       <!-- Top Icon -->
       <img
-        src="{{ asset('assets/img/alogo.png') }}"
+        src="{{ school_logo_url() }}"
+        data-school-logo="true"
         alt="Daftar Akun"
         class="mx-auto h-[108px] w-[108px] object-contain"
       />

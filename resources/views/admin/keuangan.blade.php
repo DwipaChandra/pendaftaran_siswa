@@ -1281,7 +1281,7 @@
       <!-- Kop Surat Kuitansi -->
       <div class="border-b-2 border-slate-900 pb-4 flex items-center justify-between gap-4">
         <div class="flex items-center gap-3">
-          <img src="{{ asset('assets/img/alogo.png') }}" alt="Logo" class="w-12 h-12 object-contain shrink-0" />
+          <img src="{{ school_logo_url() }}" data-school-logo="true" alt="Logo SMK TI Bali Global Badung" class="w-12 h-12 object-contain shrink-0" />
           <div class="leading-tight">
             <h4 class="font-black text-sm text-slate-900 uppercase tracking-tight">SMK TI BALI GLOBAL BADUNG</h4>
             <p class="text-[10px] text-slate-600">Jl. Tibung Sari No. 1, Dalung, Kuta Utara, Badung - Bali</p>

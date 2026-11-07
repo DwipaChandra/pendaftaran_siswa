@@ -15,7 +15,8 @@
       </div>
 
       <img
-        src="{{ asset('assets/img/alogo.png') }}"
+        src="{{ school_logo_url() }}"
+        data-school-logo="true"
         alt="Ganti Password Admin"
         class="mx-auto h-[96px] w-[96px] object-contain"
       />

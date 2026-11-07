@@ -12,6 +12,7 @@ use App\Models\Pendaftaran;
 use App\Models\User;
 use App\Models\VerifikasiPanitia;
 use App\Services\KeuanganService;
+use App\Services\SchoolSettingService;
 use App\Services\SyaratBerkasService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -1399,6 +1400,94 @@ class AdminController extends Controller
             'success' => true,
             'message' => 'Pembersihan data dummy dan normalisasi nominal pembukuan berhasil dijalankan.',
             'output' => $output,
+        ]);
+    }
+
+    /**
+     * Memperbarui file logo sekolah dari Pengaturan Admin.
+     */
+    public function updateSchoolLogo(Request $request): JsonResponse
+    {
+        $request->validate([
+            'logo' => [
+                'required',
+                'file',
+                'mimes:png,jpg,jpeg,webp,svg',
+                'max:2048',
+            ],
+        ], [
+            'logo.required' => 'Silakan pilih file logo terlebih dahulu.',
+            'logo.file' => 'Upload harus berupa file yang valid.',
+            'logo.mimes' => 'Format logo harus berupa PNG, JPG, JPEG, WEBP, atau SVG.',
+            'logo.max' => 'Ukuran logo tidak boleh lebih dari 2 MB.',
+        ]);
+
+        $file = $request->file('logo');
+        if (! $file || ! $file->isValid()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'File logo tidak valid atau gagal diunggah.',
+            ], 422);
+        }
+
+        // SVG security check
+        $extension = strtolower($file->getClientOriginalExtension() ?: '');
+        if ($extension === 'svg') {
+            $content = (string) file_get_contents($file->getRealPath());
+            if (preg_match('/<script|javascript:|onload=|onerror=/i', $content)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'File SVG mengandung skrip yang tidak diizinkan demi keamanan.',
+                ], 422);
+            }
+        }
+
+        $result = SchoolSettingService::updateLogo($file);
+
+        try {
+            AdminActivityLog::record(
+                actionType: 'pengaturan_logo',
+                title: 'Memperbarui Logo Sekolah',
+                description: 'Logo sekolah berhasil diganti dengan gambar baru.',
+                badgeLabel: 'Pengaturan',
+                badgeColor: 'blue',
+                icon: 'settings'
+            );
+        } catch (\Throwable $e) {
+        }
+
+        return response()->json([
+            'success' => true,
+            'url' => $result['url'],
+            'is_custom' => true,
+            'message' => 'Logo sekolah berhasil diperbarui di seluruh halaman sistem!',
+        ]);
+    }
+
+    /**
+     * Mengembalikan logo sekolah ke logo default sistem (alogo.png).
+     */
+    public function resetSchoolLogo(Request $request): JsonResponse
+    {
+        $result = SchoolSettingService::resetLogo();
+
+        try {
+            AdminActivityLog::record(
+                actionType: 'pengaturan_logo',
+                title: 'Mereset Logo Sekolah',
+                description: 'Logo sekolah dikembalikan ke logo default bawaan sistem.',
+                badgeLabel: 'Pengaturan',
+                badgeColor: 'amber',
+                icon: 'settings'
+            );
+        } catch (\Throwable $e) {
+        }
+
+        return response()->json([
+            'success' => true,
+            'url' => $result['url'],
+            'is_custom' => false,
+            'message' => 'Logo sekolah berhasil dikembalikan ke logo default sistem.',
         ]);
     }
 }

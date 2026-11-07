@@ -161,10 +161,8 @@
     @endif
 
     @php
-      $logoDiskPath = public_path('assets/img/alogo.png');
-      $logoBase64 = file_exists($logoDiskPath)
-          ? 'data:image/png;base64,' . base64_encode(file_get_contents($logoDiskPath))
-          : asset('assets/img/alogo.png');
+      $logoDiskPath = school_logo_disk_path();
+      $logoBase64 = school_logo_base64();
 
       $fotoBerkas = $pendaftaran->berkas->first(function ($b) {
           $jenis = strtolower($b->jenis_berkas ?? '');
@@ -321,6 +319,7 @@
               <div class="flex items-center gap-3.5">
                 <img
                   src="{{ $logoBase64 }}"
+                  data-school-logo="true"
                   alt="Logo SMK TI Bali Global Badung"
                   class="w-12 h-12 sm:w-16 sm:h-16 object-contain shrink-0"
                 />

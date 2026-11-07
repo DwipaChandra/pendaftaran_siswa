@@ -245,7 +245,8 @@
                   <div class="relative w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center shrink-0 transition-colors duration-200 group-hover:bg-slate-100">
                     <!-- School Logo (visible by default, fades out & scales down on hover) -->
                     <img
-                      src="{{ asset('assets/img/alogo.png') }}"
+                      src="{{ school_logo_url() }}"
+                      data-school-logo="true"
                       alt="Logo SMK TI Bali Global Badung"
                       class="w-full h-full object-contain transition-all duration-200 ease-in-out group-hover:opacity-0 group-hover:scale-75"
                     />
@@ -1596,7 +1597,7 @@
 
       <div class="relative z-10 border-b-2 border-slate-900 pb-3 mb-3">
         <div class="flex items-center justify-between gap-3 text-center sm:text-left">
-          <img src="{{ asset('assets/img/alogo.png') }}" alt="Logo SMK TI Bali Global Badung" class="w-12 h-12 sm:w-16 sm:h-16 object-contain shrink-0" />
+          <img src="{{ school_logo_url() }}" data-school-logo="true" alt="Logo SMK TI Bali Global Badung" class="w-12 h-12 sm:w-16 sm:h-16 object-contain shrink-0" />
           <div class="flex-1 text-left">
             <p class="text-[9.5px] sm:text-[10.5px] font-semibold uppercase tracking-widest text-slate-600">Yayasan Widya Dharma Shanti</p>
             <h2 class="text-sm sm:text-base md:text-lg font-black text-slate-950 tracking-tight leading-snug uppercase">SMK TI BALI GLOBAL BADUNG</h2>
