@@ -11,9 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('calon_siswa', function (Blueprint $table) {
-            $table->string('nisn', 10)->nullable()->unique()->after('nama_lengkap');
-        });
+        if (Schema::hasTable('calon_siswa') && ! Schema::hasColumn('calon_siswa', 'nisn')) {
+            Schema::table('calon_siswa', function (Blueprint $table): void {
+                $table->string('nisn', 10)->nullable()->unique()->after('nama_lengkap');
+            });
+        }
     }
 
     /**
@@ -21,9 +23,14 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('calon_siswa', function (Blueprint $table) {
-            $table->dropUnique(['nisn']);
-            $table->dropColumn('nisn');
-        });
+        if (Schema::hasTable('calon_siswa') && Schema::hasColumn('calon_siswa', 'nisn')) {
+            Schema::table('calon_siswa', function (Blueprint $table): void {
+                if (Schema::hasIndex('calon_siswa', 'calon_siswa_nisn_unique')) {
+                    $table->dropUnique('calon_siswa_nisn_unique');
+                }
+
+                $table->dropColumn('nisn');
+            });
+        }
     }
 };

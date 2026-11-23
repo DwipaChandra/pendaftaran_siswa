@@ -12,6 +12,10 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (! Schema::hasTable('jurusan') || ! Schema::hasTable('pendaftaran')) {
+            return;
+        }
+
         // 1. Tentukan record kanonik TKC (Tata Kecantikan)
         $canonicalTkc = DB::table('jurusan')
             ->where('nama_jurusan', 'like', '%TKC%')
@@ -81,13 +85,10 @@ return new class extends Migration
         }
 
         // 4. Tambahkan unique constraint pada nama_jurusan agar bug duplikasi tidak terulang
-        if (Schema::hasTable('jurusan')) {
-            $indexes = DB::select("SHOW INDEXES FROM jurusan WHERE Column_name = 'nama_jurusan'");
-            if (empty($indexes)) {
-                Schema::table('jurusan', function (Blueprint $table) {
-                    $table->unique('nama_jurusan', 'jurusan_nama_jurusan_unique');
-                });
-            }
+        if (! Schema::hasIndex('jurusan', 'jurusan_nama_jurusan_unique')) {
+            Schema::table('jurusan', function (Blueprint $table): void {
+                $table->unique('nama_jurusan', 'jurusan_nama_jurusan_unique');
+            });
         }
     }
 
@@ -96,7 +97,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        if (Schema::hasTable('jurusan')) {
+        if (Schema::hasTable('jurusan') && Schema::hasIndex('jurusan', 'jurusan_nama_jurusan_unique')) {
             Schema::table('jurusan', function (Blueprint $table) {
                 $table->dropUnique('jurusan_nama_jurusan_unique');
             });

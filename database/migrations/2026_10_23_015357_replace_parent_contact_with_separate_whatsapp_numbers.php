@@ -12,6 +12,10 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (! Schema::hasTable('calon_siswa')) {
+            return;
+        }
+
         if (! Schema::hasColumn('calon_siswa', 'no_wa_ayah')
             || ! Schema::hasColumn('calon_siswa', 'no_wa_ibu')) {
             Schema::table('calon_siswa', function (Blueprint $table): void {
@@ -42,16 +46,21 @@ return new class extends Migration
      */
     public function down(): void
     {
+        if (! Schema::hasTable('calon_siswa')) {
+            return;
+        }
+
         if (! Schema::hasColumn('calon_siswa', 'no_kontak_ortu')) {
             Schema::table('calon_siswa', function (Blueprint $table): void {
                 $table->string('no_kontak_ortu', 20)->nullable();
             });
         }
 
-        DB::table('calon_siswa')
-            ->whereNull('no_kontak_ortu')
-            ->whereNotNull('no_wa_ayah')
-            ->update(['no_kontak_ortu' => DB::raw('no_wa_ayah')]);
-
+        if (Schema::hasColumn('calon_siswa', 'no_wa_ayah')) {
+            DB::table('calon_siswa')
+                ->whereNull('no_kontak_ortu')
+                ->whereNotNull('no_wa_ayah')
+                ->update(['no_kontak_ortu' => DB::raw('no_wa_ayah')]);
+        }
     }
 };

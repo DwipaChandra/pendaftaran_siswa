@@ -26,7 +26,7 @@ class DatabaseSeeder extends Seeder
             ['nama_jurusan' => 'TKC (Tata Kecantikan)', 'kuota' => 72],
         ];
         foreach ($jurusanData as $j) {
-            Jurusan::firstOrCreate(['nama_jurusan' => $j['nama_jurusan']], $j);
+            Jurusan::updateOrCreate(['nama_jurusan' => $j['nama_jurusan']], $j);
         }
 
         // 2. Master Jalur Pendaftaran
@@ -39,7 +39,7 @@ class DatabaseSeeder extends Seeder
             ['nama_jalur' => 'Jalur Minat Bakat'],
         ];
         foreach ($jalurData as $jl) {
-            JalurPendaftaran::firstOrCreate(['nama_jalur' => $jl['nama_jalur']], $jl);
+            JalurPendaftaran::updateOrCreate(['nama_jalur' => $jl['nama_jalur']], $jl);
         }
 
         // 3. Master Gelombang Pendaftaran
@@ -64,7 +64,7 @@ class DatabaseSeeder extends Seeder
             ],
         ];
         foreach ($gelombangData as $g) {
-            GelombangPendaftaran::firstOrCreate(['nama_gelombang' => $g['nama_gelombang']], $g);
+            GelombangPendaftaran::updateOrCreate(['nama_gelombang' => $g['nama_gelombang']], $g);
         }
 
         // 4. Default Admin / Panitia User

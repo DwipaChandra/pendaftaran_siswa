@@ -24,8 +24,10 @@ class DummyPendaftarSeeder extends Seeder
      */
     public function run(): void
     {
-        $panitia = Panitia::first();
-        $idPanitia = $panitia?->id_panitia ?? 1;
+        $this->call(DatabaseSeeder::class);
+
+        $panitia = Panitia::firstOrFail();
+        $idPanitia = $panitia->id_panitia;
 
         $jurusans = Jurusan::pluck('id_jurusan')->all();
         $jalurs = JalurPendaftaran::pluck('id_jalur')->all();

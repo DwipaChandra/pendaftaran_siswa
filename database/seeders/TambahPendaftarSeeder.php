@@ -24,8 +24,10 @@ class TambahPendaftarSeeder extends Seeder
      */
     public function run(): void
     {
-        $panitia = Panitia::first();
-        $idPanitia = $panitia?->id_panitia ?? 1;
+        $this->call(DatabaseSeeder::class);
+
+        $panitia = Panitia::firstOrFail();
+        $idPanitia = $panitia->id_panitia;
 
         $jurusans = Jurusan::pluck('id_jurusan')->all();
         $jalurs = JalurPendaftaran::pluck('id_jalur')->all();
@@ -170,51 +172,55 @@ class TambahPendaftarSeeder extends Seeder
                 $lastNumber++;
                 $noReg = str_pad((string) $lastNumber, 3, '0', STR_PAD_LEFT);
 
-                // 1. Akun User Siswa
-                $email = 'siswa_'.$noReg.'@smktibaliglobalbadung.sch.id';
-                $user = User::firstOrCreate(
-                    ['email' => $email],
-                    [
-                        'password' => Hash::make('siswa123'),
-                        'role' => 'siswa',
-                    ]
-                );
+                $calonSiswa = CalonSiswa::where('nisn', $data['nisn'])->first();
+                if (! $calonSiswa) {
+                    $email = 'siswa_'.$data['nisn'].'@smktibaliglobalbadung.sch.id';
+                    $user = User::firstOrCreate(
+                        ['email' => $email],
+                        [
+                            'password' => Hash::make('siswa123'),
+                            'role' => 'siswa',
+                        ]
+                    );
 
-                // 2. Data Profil Calon Siswa
-                $calonSiswa = CalonSiswa::create([
-                    'id_user' => $user->id_user,
-                    'nama_lengkap' => $data['nama_lengkap'],
-                    'nisn' => $data['nisn'],
-                    'tempat_lahir' => $data['tempat_lahir'],
-                    'tanggal_lahir' => $data['tanggal_lahir'],
-                    'jenis_kelamin' => $data['jenis_kelamin'],
-                    'agama' => $data['agama'],
-                    'asal_sekolah' => $data['asal_sekolah'],
-                    'alamat_domisili' => $data['alamat_domisili'],
-                    'no_whatsapp' => $data['no_whatsapp'],
-                    'nama_bapak' => $data['nama_bapak'],
-                    'nama_ibu' => $data['nama_ibu'],
-                    'no_wa_ayah' => $data['no_wa_ayah'],
-                    'no_wa_ibu' => $data['no_wa_ibu'],
-                    'pekerjaan_bapak' => $data['pekerjaan_bapak'],
-                    'pekerjaan_ibu' => $data['pekerjaan_ibu'],
-                    'alamat_ortu' => $data['alamat_ortu'],
-                ]);
+                    $calonSiswa = CalonSiswa::create([
+                        'id_user' => $user->id_user,
+                        'nama_lengkap' => $data['nama_lengkap'],
+                        'nisn' => $data['nisn'],
+                        'tempat_lahir' => $data['tempat_lahir'],
+                        'tanggal_lahir' => $data['tanggal_lahir'],
+                        'jenis_kelamin' => $data['jenis_kelamin'],
+                        'agama' => $data['agama'],
+                        'asal_sekolah' => $data['asal_sekolah'],
+                        'alamat_domisili' => $data['alamat_domisili'],
+                        'no_whatsapp' => $data['no_whatsapp'],
+                        'nama_bapak' => $data['nama_bapak'],
+                        'nama_ibu' => $data['nama_ibu'],
+                        'no_wa_ayah' => $data['no_wa_ayah'],
+                        'no_wa_ibu' => $data['no_wa_ibu'],
+                        'pekerjaan_bapak' => $data['pekerjaan_bapak'],
+                        'pekerjaan_ibu' => $data['pekerjaan_ibu'],
+                        'alamat_ortu' => $data['alamat_ortu'],
+                    ]);
+                }
 
                 // 3. Data Pendaftaran
                 $idJurusan = $jurusans[$data['jurusan_index'] % count($jurusans)];
                 $idJalur = $jalurs[$data['jalur_index'] % count($jalurs)];
                 $idGelombang = $gelombangs[$data['gelombang_index'] % count($gelombangs)];
 
-                $pendaftaran = Pendaftaran::create([
-                    'no_registrasi' => $noReg,
-                    'id_siswa' => $calonSiswa->id_siswa,
-                    'id_jurusan' => $idJurusan,
-                    'id_jalur' => $idJalur,
-                    'id_gelombang' => $idGelombang,
-                    'tgl_daftar' => $data['tgl_daftar'],
-                    'status_berkas' => $data['status_berkas'],
-                ]);
+                $pendaftaran = Pendaftaran::firstOrCreate(
+                    ['id_siswa' => $calonSiswa->id_siswa],
+                    [
+                        'no_registrasi' => $noReg,
+                        'id_jurusan' => $idJurusan,
+                        'id_jalur' => $idJalur,
+                        'id_gelombang' => $idGelombang,
+                        'tgl_daftar' => $data['tgl_daftar'],
+                        'status_berkas' => $data['status_berkas'],
+                    ]
+                );
+                $noReg = $pendaftaran->no_registrasi;
 
                 // 4. Berkas Persyaratan
                 $berkasList = [
@@ -224,24 +230,30 @@ class TambahPendaftarSeeder extends Seeder
                     ['jenis_berkas' => 'Rapor / Nilai', 'nama_file' => 'rapor_'.$noReg.'.pdf', 'ukuran_file' => 1024000, 'path_file' => 'berkas/rapor_'.$noReg.'.pdf'],
                 ];
                 foreach ($berkasList as $b) {
-                    BerkasPersyaratan::create([
-                        'no_registrasi' => $pendaftaran->no_registrasi,
-                        'jenis_berkas' => $b['jenis_berkas'],
-                        'nama_file' => $b['nama_file'],
-                        'ukuran_file' => $b['ukuran_file'],
-                        'path_file' => $b['path_file'],
-                    ]);
+                    BerkasPersyaratan::firstOrCreate(
+                        [
+                            'no_registrasi' => $pendaftaran->no_registrasi,
+                            'jenis_berkas' => $b['jenis_berkas'],
+                        ],
+                        [
+                            'nama_file' => $b['nama_file'],
+                            'ukuran_file' => $b['ukuran_file'],
+                            'path_file' => $b['path_file'],
+                        ]
+                    );
                 }
 
                 // 5. Verifikasi Panitia jika berkas sudah diproses
                 if ($data['status_berkas'] === 'Diterima') {
-                    VerifikasiPanitia::create([
-                        'no_registrasi' => $pendaftaran->no_registrasi,
-                        'id_panitia' => $idPanitia,
-                        'tgl_verifikasi' => $data['tgl_daftar'].' 11:30:00',
-                        'catatan_verifikator' => 'Berkas pendaftaran lengkap, valid, dan memenuhi seluruh kriteria persyaratan.',
-                        'status_akhir' => 'Diterima',
-                    ]);
+                    VerifikasiPanitia::firstOrCreate(
+                        ['no_registrasi' => $pendaftaran->no_registrasi],
+                        [
+                            'id_panitia' => $idPanitia,
+                            'tgl_verifikasi' => $data['tgl_daftar'].' 11:30:00',
+                            'catatan_verifikator' => 'Berkas pendaftaran lengkap, valid, dan memenuhi seluruh kriteria persyaratan.',
+                            'status_akhir' => 'Diterima',
+                        ]
+                    );
 
                     if ($data['daftar_ulang']) {
                         Cache::put('daftar_ulang_status_'.$noReg, $data['daftar_ulang'], now()->addMonths(6));
@@ -250,26 +262,30 @@ class TambahPendaftarSeeder extends Seeder
                         }
                     }
                 } elseif ($data['status_berkas'] === 'Perbaikan Berkas') {
-                    VerifikasiPanitia::create([
-                        'no_registrasi' => $pendaftaran->no_registrasi,
-                        'id_panitia' => $idPanitia,
-                        'tgl_verifikasi' => $data['tgl_daftar'].' 13:20:00',
-                        'catatan_verifikator' => 'Hasil scan dokumen Kartu Keluarga terpotong, silakan unggah ulang salinan KK yang utuh dan jelas.',
-                        'status_akhir' => 'Perbaikan Berkas',
-                    ]);
+                    VerifikasiPanitia::firstOrCreate(
+                        ['no_registrasi' => $pendaftaran->no_registrasi],
+                        [
+                            'id_panitia' => $idPanitia,
+                            'tgl_verifikasi' => $data['tgl_daftar'].' 13:20:00',
+                            'catatan_verifikator' => 'Hasil scan dokumen Kartu Keluarga terpotong, silakan unggah ulang salinan KK yang utuh dan jelas.',
+                            'status_akhir' => 'Perbaikan Berkas',
+                        ]
+                    );
                 }
 
                 // 6. Log Aktivitas Admin
-                AdminActivityLog::record(
-                    actionType: 'pendaftaran_baru',
-                    title: 'Pendaftaran Siswa Baru #'.$noReg,
-                    description: $data['nama_lengkap'].' terdaftar pada jurusan '.Jurusan::find($idJurusan)?->nama_jurusan,
-                    noRegistrasi: $noReg,
-                    badgeLabel: $data['status_berkas'],
-                    badgeColor: $data['status_berkas'] === 'Diterima' ? 'emerald' : ($data['status_berkas'] === 'Perbaikan Berkas' ? 'amber' : 'blue'),
-                    icon: 'user-plus',
-                    adminName: 'Sistem SPMB'
-                );
+                if ($pendaftaran->wasRecentlyCreated) {
+                    AdminActivityLog::record(
+                        actionType: 'pendaftaran_baru',
+                        title: 'Pendaftaran Siswa Baru #'.$noReg,
+                        description: $data['nama_lengkap'].' terdaftar pada jurusan '.Jurusan::find($idJurusan)?->nama_jurusan,
+                        noRegistrasi: $noReg,
+                        badgeLabel: $data['status_berkas'],
+                        badgeColor: $data['status_berkas'] === 'Diterima' ? 'emerald' : ($data['status_berkas'] === 'Perbaikan Berkas' ? 'amber' : 'blue'),
+                        icon: 'user-plus',
+                        adminName: 'Sistem SPMB'
+                    );
+                }
             }
 
             DB::commit();
